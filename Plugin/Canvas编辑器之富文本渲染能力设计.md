@@ -30,13 +30,128 @@
 ## 结构计算
 基于`DOM`绘制文本，浏览器可以直接根据`DOM`结构计算出文本的排版信息，包括字体、字号、颜色、对齐方式等。而在`Canvas`上绘制文本时，需要自行计算`Canvas`上绘制的文本的排版信息，这也就是实现文本渲染引擎的核心。
 
-`Canvas`实际上是浏览器对外暴露的比较底层的接口，其`API`都非常简单，因此需要自行组合`API`，才能实现复杂的文本渲染效果。`Chrome`使用的`Canvas 2D`绘制引擎是`Skia`，这个也可以稍微了解下。
+`Canvas`实际上是浏览器对外暴露的比较底层的接口，其`API`都非常简单，因此需要自行组合`API`，才能实现复杂的文本渲染效果，封装度低意味着自由度高。`Chrome`使用的`Canvas 2D`绘制引擎是`Skia`，这个也可以简单了解下。
 
-浏览器的`DOM`形式的排版引擎还是被广泛接受的，因此在这里实现的编辑器中绘制类似`DOM`的内容是比较合理的，那么在这里实现的就是浏览器中`DOM`排版的`vertical-align`属性为`baseline`时的效果。
+浏览器的`DOM`实现的文字排版模式还是被广泛接受的，因此实现的编辑器中绘制类似`DOM`的内容是比较合理的。在浏览器中有个`vertical-align`属性，用于控制行内盒的垂直对齐方式，其表现会类似于`Canvas`上的`CanvasTextBaseline`属性，近似的对应关系如下:
 
+| `CSS vertical-align` | `Canvas textBaseline` | 说明 |
+|---|---|---|
+| `baseline` 默认 | `alphabetic` 默认 | 都锚定字母基线，最接近 |
+| `middle` | `middle` | 语义一致，实现有差异 |
+| `top` | `top` | 近似，但`CSS`的`top`是行盒顶部，`Canvas`是`em`方框顶部 |
+| `bottom` | `bottom` | 同上，`CSS`是行盒底部，`Canvas`是`em`方框底部 |
+| `text-top` | `top` | 近似，字体升部顶端 |
+| `text-bottom` | `bottom` | 近似，字体降部底端 |
+| `sub` / `super` | 无 | 无对应，需手动 `fillText` 加偏移 |
+| `length` / `%` | 无直接对应 | 用 `y` 坐标手动控制 |
 
+需要注意的是，因为`CSS`是盒模型，且`vertical`仅作用于行内模型，本质上是将文本放在行盒内，然后将这个盒对齐到行基线上。而行本身会存在一个零宽度的`strut`，也就是该行的公共基线，其他文本的基线位置都是相对行基线计算，行基线在大多数情况下都是`baseline`值。
+
+```
+行盒顶 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+        │   ┌────────┐   ┌────────┐
+        │   │        │   │        │
+        │   │        │   │        │
+  [strut]   │  base  │   │  mid - │ ── 该位置会实际对齐基线(往下移动)
+        │   │        │   │        │
+------------------------------------------  基线
+        │   └────────┘   └────────┘
+行盒底 ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄
+```
+
+默认浏览器中`DOM`排版的`vertical-align`属性为`baseline`，对应`Canvas`实现的`TextBaseline`属性为`alphabetic`。`alphabetic`是默认基线，锚在字母底部的基线上，是拉丁文字排版的标准参照。
+
+关于这个基线，是需要理解一下的，理论上来说单行内容需要统一行基线。主要是文字不仅是一个矩形，字母会有高低错落，`b`上探、`g`下沉、`x`只占中段，只有一条所有字母共用的基线才能让一行字整齐排成一条线，所以排版用基线而非矩形定位。
+
+```
+---------------------  ← em 方框顶 / ascender 附近
+#   #
+#   #  #####
+#####  #   #
+#   #  #   #
+#   #  #####
+           # --------  ← alphabetic 基线
+       #####
+---------------------  ← em 方框底 / descender
+```
+
+基线是视觉上的对齐线，像是`g`字符会延伸到基线下方，对齐的位置应该是`g`字符小尾巴的上方。所以测量文本是需要`ascent`以及`descent`来计算渲染`y`位置的，也就是需要计算行高的两端的半行距`line-gap`以及`fillText`方法的`y`偏移量。
+
+- `halfLeading = (lineHeight - ascent - descent) / 2`
+- `y = yTop + halfLeading + ascent`
+
+因此，在这里需要根据`TextMetrics`来计算需要准备的数据，包括每个文本节点本身的位置作为`Token`，以及结构行作为`LineBox`的内容。注意这里不是以`\n`划分的段落行，而是实际能够渲染出来的结构行。
+
+```js
+type Token = {
+  char: string;
+  attrs?: AttributeMap;
+  metrics: TextMetrics;
+  font: string;
+};
+
+type LineBox = {
+  tokens: Token[];
+  spacing?: number;
+  maxFontSize: number;
+  maxMetrics?: TextMetrics;
+};
+```
+
+在计算文本位置时，`Token`的度量通常是根据文本的`font-style`、`font-weight`、`font-size`、`font-family`属性来计算，在计算之前首先需要将这部分设置好。由于测量会有一定消耗，因此缓存字形读两是有必要的，此外直接缓存字的缓存命中率会更高一些。
+
+```js
+// 测量文本矩阵并缓存
+const font = getFontKey(text.attrs);
+font !== ctx.font && (ctx.font = font);
+const fontKey = `${font}-${text.char}`;
+const metric = CACHE[fontKey] || ctx.measureText(text.char);
+CACHE[fontKey] = metric;
+```
+
+需要关注的是，结构行的行高是预设好的，根据行内最大的字体大小以及行高倍率来计算。实际对齐位置并不是`middle`的形式，也就是多种字体混排的时候并不是要将所有内容都居中对齐，因此行的基线位置是要由最大的字体位置来确定的，所以需要留存`maxMetrics`。
+
+```js
+// 记录最大的字号和文本矩阵
+const fontSize = getFontSize(text.attrs);
+if (current.maxFontSize < fontSize) {
+  current.maxFontSize = fontSize;
+  current.maxMetrics = metric;
+}
+```
+
+此外，还需要注意的是，由于文本之间是有空隙的，整行内容可能不会恰好填充到行高，所以需要根据`width`来计算可以分配给每个`Token`之间的间隙位置。不过这个情况需要判断一下，如果改行内容不是折行而是实际`\n`的话，就不能增加空隙。
+
+```js
+if (!eol) {
+    // 计算剩余宽度, 分配到行内的 space 之间
+    const remain = MAX_WIDTH - currentWidth;
+    const spaceCount = current.tokens.length - 1;
+    const spaceWidth = remain / spaceCount;
+    current.spacing = spaceWidth;
+}
+```
+
+实际上`measureText`方法返回的`TextMetrics`中，包含字段非常多，这些字段主要是用于不同的场景。那么在绘制富文本排版时，则主要关注`fontBox`以及`width`相关字段，需要基于这些数据准备好`LineBox`和`Token`的位置。
+
+- `width`: 文字渲染宽度。
+- `actualBoundingBoxLeft`: 对齐点到实际文字墨迹左边的距离。
+- `actualBoundingBoxRight`: 对齐点到实际文字墨迹右边的距离。
+- `actualBoundingBoxAscent`: 基线到实际文字墨迹顶部的距离。
+- `actualBoundingBoxDescent`: 基线到实际文字墨迹底部的距离。
+- `fontBoundingBoxAscent`: 基线到字体整个字形包围盒的顶部距离，字体定义`metrics`标准尺寸。
+- `fontBoundingBoxDescent`: 基线到字体整个字形包围盒的底部距离，字体定义`metrics`标准尺寸。
+- `emHeightAscent`: 基线到`em`方框顶部的距离，约为`fontBoxAscent`，与`font-size`挂钩。
+- `emHeightDescent`: 基线到`em`方框底部的距离，约为`fontBoxDescent`，与`font-size`挂钩。
+- `hangingBaseline`: 基线到悬挂`hanging`基线的距离，天城文/泰文等用，多数为`0`。
+- `alphabeticBaseline`: 基线到字母`alphabetic`基线的距离，通常为`0`。
+- `ideographicBaseline`: 基线到表意`ideographic`基线的距离，中日韩文字用。
 
 ## 排版绘制
+计算排版和渲染文本是分开处理的，实际上由于我们这里编辑器比较轻量，是可以将结构行提前算出来，然后在渲染时直接使用。而真正做复杂的富文本结构渲染时，通常是实现分页加虚拟滚动渲染，这样是可以按需计算并渲染的，也可以在结构行的基础上穿插计算与渲染。
+
+还有个特殊的例子，如果需要直接跳转到某个`hash`位置，那么还是需要将该`hash`位置前的结构行提前算出来，然后只渲染该位置附近的页。这个跟不分页的情况下不太一样，不分页可以直接渲染附近的块，实际位置可以由内容本身的位置决定，用户继续滚动时锁定视口即可。
+
 
 
 ## 每日一题
@@ -47,5 +162,5 @@
 ## 参考
 
 - <https://juejin.cn/post/7245922875181826108>
-- <https://github.com/WindRunnerMax/CanvasEditor>
 - <https://wanglin2.github.io/canvas-editor-demo/>
+- <https://cloud.tencent.cn/developer/article/2135174>
