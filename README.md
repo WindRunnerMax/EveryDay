@@ -22,6 +22,8 @@
 
 <!-- Timeline Start -->
 
+**2026-12-13 #457**：[Plugin / Canvas编辑器之富文本渲染能力设计](https://github.com/WindrunnerMax/EveryDay/blob/master/Plugin/Canvas编辑器之富文本渲染能力设计.md)
+
 **2026-10-11 #456**：[LLMs / 基于PI实现轻量级文档检索Agent](https://github.com/WindrunnerMax/EveryDay/blob/master/LLMs/基于PI实现轻量级文档检索Agent.md)
 
 **2026-06-14 #455**：[RichText / 编辑器历史变更管理与状态回溯](https://github.com/WindrunnerMax/EveryDay/blob/master/RichText/编辑器历史变更管理与状态回溯.md)
@@ -54,8 +56,6 @@
 
 **2025-06-14 #441**：[RichText / 编辑器选区模型的状态结构表达](https://github.com/WindrunnerMax/EveryDay/blob/master/RichText/编辑器选区模型的状态结构表达.md)
 
-**2025-05-31 #440**：[RichText / 浏览器选区模型的核心交互策略](https://github.com/WindrunnerMax/EveryDay/blob/master/RichText/浏览器选区模型的核心交互策略.md)
-
-[The Remaining 439 Articles...](https://github.com/WindrunnerMax/EveryDay/blob/master/Timeline.md)
+[The Remaining 440 Articles...](https://github.com/WindrunnerMax/EveryDay/blob/master/Timeline.md)
 
 <!-- Timeline End -->

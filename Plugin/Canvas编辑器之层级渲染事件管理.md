@@ -1,5 +1,4 @@
 # Canvas编辑器之层级渲染事件管理
-
 在之前我们在`Canvas`相关能力设计之外聊了一下工程实践的内容，聊了聊如何设计项目的`Monorepo`架构，并且实践了较新的打包工具`Rspack`，以此来管理我们的整个项目与层级结构。现在我们重新回到`Canvas`相关的内容设计上，聊一聊在我们先前实现的轻量级`DOM`基础上如何管理事件以及多层级渲染的能力设计。
 
 * 在线编辑: <https://windrunnermax.github.io/CanvasEditor>
@@ -15,6 +14,7 @@
 * [Canvas 简历编辑器#5-Monorepo+Rspack 工程实践](./Canvas编辑器之Rspack工程实践.md)
 * [Canvas 简历编辑器#6-层级渲染与事件管理能力设计](./Canvas编辑器之层级渲染事件管理.md)
 * [Canvas 简历编辑器#7-选中绘制与拖拽多选交互方案](./Canvas编辑器之选中绘制交互方案.md)
+* [Canvas 简历编辑器#8-富文本排版结构与样式绘制方案](./Canvas编辑器之富文本渲染能力设计.md)
 
 </details>
 
