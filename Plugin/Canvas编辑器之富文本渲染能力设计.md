@@ -152,7 +152,48 @@ if (!eol) {
 
 还有个特殊的例子，如果需要直接跳转到某个`hash`位置，那么还是需要将该`hash`位置前的结构行提前算出来，然后只渲染该位置附近的页。这个跟不分页的情况下不太一样，不分页可以直接渲染附近的块，实际位置可以由内容本身的位置决定，用户继续滚动时锁定视口即可。
 
+绘制排版时，需要先对齐基线，先前准备的数据是文字本身的排版数据，并不是实际计算的基线位置。因此在渲染的时候，需要根据`maxMetrics`来计算基线位置，也就是先前提到的半行距`line-gap`以及`fillText`方法的`y`偏移量。
 
+```js
+// 基于行高与最大的文字计算基线对齐, 全行统一基线
+const lineHeight = line.maxFontSize * LINE_HEIGHT;
+const ascent = line.maxMetrics?.fontBoundingBoxAscent || DEFAULT_FONT_SIZE;
+const descent = line.maxMetrics?.fontBoundingBoxDescent || 0;
+const halfLeading = (lineHeight - ascent - descent) / 2;
+currentY = currentY + halfLeading + ascent;
+```
+
+之后需要关注的是，绘制背景色时，需要将行内连续的背景颜色绘制出来，否则在逐个绘制斜体字的情况下，背景颜色会覆盖左侧字符的右上角部分区域。连续绘制则可以避免这个问题，先绘制背景再绘制文字就可以正常覆盖，当然也可以做分层绘制避免这个问题。
+
+```js
+// 绘制连续背景
+if (prev?.attrs?.background !== token.attrs?.background && token.attrs?.background) {
+  const normalHalfLeading = Math.max(0, halfLeading);
+  ctx.fillStyle = token.attrs?.background;
+  const rectHeight = lineHeight - normalHalfLeading * 2;
+  let rectWidth = 0;
+  for (let k = i; k < len; k++) {
+    const tokenK = line.tokens[k];
+    const nextTokenK = line.tokens[k + 1];
+    rectWidth = rectWidth + tokenK.metrics.width + (line.spacing || 0);
+    if (nextTokenK.attrs?.background !== token.attrs?.background) break;
+  }
+  ctx.fillRect(currentX, y + normalHalfLeading, rectWidth, rectHeight);
+}
+```
+
+至此绘制文本则比较简单了，这里只需要根据`token`的`metrics`来计算文字的位置即可。在这里还可以根据`y`的位置绘制参考线，主要是将行高的位置以及基线位置绘制出来，在示例中分别有蓝色基线参考线和红色行高参考线。
+
+```js
+// 绘制文字
+ctx.font !== token.font && (ctx.font = token.font);
+ctx.fillStyle = token.attrs?.color || TEXT_COLOR;
+ctx.fillText(token.char, currentX, currentY);
+currentX = currentX + token.metrics.width + (line.spacing || 0);
+```
+
+## 总结
+在这里我们聊了`Canvas`富文本渲染的结构与样式绘制方案，对比了`vertical-align`与`textBaseline`的基线对应关系，说明了`ascent/descent`、半行距与基线`y`偏移的计算方式。基于`TextMetrics`设计了`Token`与`LineBox`结构，并实现了统一基线、间隙分配、连续背景和逐字绘制。那么再往后，我们就可以聊一聊画布的焦点实现、无限画布、`Resize`交互、参考线能力等相关方案。
 
 ## 每日一题
 

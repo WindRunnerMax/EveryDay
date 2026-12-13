@@ -18,7 +18,7 @@
 If you like it, give it a star 😁   
 
 <!-- Summary Start -->
-The repository contains `523` articles, totaling `102670` lines, `846846` words, and `5829125` characters.
+The repository contains `524` articles, totaling `102906` lines, `849430` words, and `5845132` characters.
 <!-- Summary End -->
 
 This is the learning journey of a front-end beginner. If I only study without documenting anything, it would almost be like learning in vain. The name of this repository, `EveryDay`, is meant to motivate me to keep learning daily. The articles below are accumulated starting from `2020.02.25`, all written based on research and synthesis of numerous references. The topics include `HTML` basics, `CSS` fundamentals, `JavaScript` basics and advanced concepts, `Browser`-related knowledge, `Vue` usage and analysis, `React` usage and analysis, `Plugin`-related content, `RichText` editors, `Patterns` design patterns, `Linux` commands, `LeetCode` solutions, and other categories. The content is fairly basic—after all, I’m still a beginner. Additionally, almost every example is designed to be run immediately—just create a new `HTML` file, copy the code, and open it in a browser, or run it directly in the `console`.
@@ -289,6 +289,7 @@ If you’d like to read the notes in order, you can [check the table of contents
 * [Rspack Project Practice in Canvas Editor](Plugin/Canvas编辑器之Rspack工程实践.md)
 * [Canvas Resume Editor - Layered Rendering and Event Management Capability](Plugin/Canvas编辑器之层级渲染事件管理.md)
 * [Canvas Editor: Selected Drawing Interaction Scheme](Plugin/Canvas编辑器之选中绘制交互方案.md)
+* [Canvas Editor: Rich Text Rendering Capability Design](Plugin/Canvas编辑器之富文本渲染能力设计.md)
 
 ## RichText
 * [First Look at Rich Text: Overview of Rich Text](RichText/初探富文本之富文本概述.md)
