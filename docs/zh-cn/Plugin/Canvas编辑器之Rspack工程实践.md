@@ -1,5 +1,4 @@
 # Canvas编辑器之Rspack工程实践
-
 在之前我们围绕`Canvas`聊了很多代码设计层面的东西，在这里我们聊一下工程实践。在之前的文中我也提到过，因为是本着学习的态度以及对技术的好奇心来做的，所以除了一些工具类的库例如 `ArcoDesign`、`ResizeObserve`、`Jest` 等包之外，关于 数据结构`packages/delta`、插件化`packages/plugin`、核心引擎`packages/core` 等都是手动实现的，所以在这里除了学习了`Canvas`之外，实际上还做了一些项目工程化的实践。
 
 * 在线编辑: <https://windrunnermax.github.io/CanvasEditor>
@@ -15,6 +14,7 @@
 * [Canvas 简历编辑器#5-Monorepo+Rspack 工程实践](./Canvas编辑器之Rspack工程实践.md)
 * [Canvas 简历编辑器#6-层级渲染与事件管理能力设计](./Canvas编辑器之层级渲染事件管理.md)
 * [Canvas 简历编辑器#7-选中绘制与拖拽多选交互方案](./Canvas编辑器之选中绘制交互方案.md)
+* [Canvas 简历编辑器#8-富文本排版结构与样式绘制方案](./Canvas编辑器之富文本渲染能力设计.md)
 
 </details>
 

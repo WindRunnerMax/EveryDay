@@ -1,5 +1,4 @@
 # Canvas编辑器之选中绘制交互方案
-
 在之前我们聊了聊如何基于`Canvas`与基本事件组合实现了轻量级`DOM`，并且在此基础上实现了如何进行管理事件以及多层级渲染的能力设计。那么此时我们就依然在轻量级`DOM`的基础上，关注于实现选中绘制与拖拽多选交互方案。
 
 * 在线编辑: <https://windrunnermax.github.io/CanvasEditor>
@@ -15,6 +14,7 @@
 * [Canvas 简历编辑器#5-Monorepo+Rspack 工程实践](./Canvas编辑器之Rspack工程实践.md)
 * [Canvas 简历编辑器#6-层级渲染与事件管理能力设计](./Canvas编辑器之层级渲染事件管理.md)
 * [Canvas 简历编辑器#7-选中绘制与拖拽多选交互方案](./Canvas编辑器之选中绘制交互方案.md)
+* [Canvas 简历编辑器#8-富文本排版结构与样式绘制方案](./Canvas编辑器之富文本渲染能力设计.md)
 
 </details>
 

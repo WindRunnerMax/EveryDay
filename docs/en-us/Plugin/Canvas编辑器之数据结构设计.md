@@ -5,15 +5,19 @@ This is a follow-up content as part of the series [Juejin pushed me to learn Can
 * Online Editor: <https://windrunnermax.github.io/CanvasEditor>
 * Open Source Repository: <https://github.com/WindrunnerMax/CanvasEditor>
 
-Related articles about the `Canvas` resume editor project:
+<details>
+<summary><strong>Canvas Resume Editor Project Series</strong></summary>
 
-* [Juejin pushed me to learn Canvas, so I made a resume editor with Canvas](https://juejin.cn/post/* [Juejin Keeps Recommending Canvas, So I Learned Canvas and Made a Resume Editor](./基于Canvas构建简历编辑器.md)
-* [Canvas Resume Editor - Data Structures and History (undo/redo)](./Canvas编辑器之数据结构设计.md)
-* [Canvas Resume Editor - What Data is Actually in My Clipboard](./Canvas编辑器之剪贴板数据处理.md)
-* [Canvas Resume Editor - Graphic Drawing and State Management (Lightweight DOM)](./Canvas编辑器之图形状态管理.md)
-* [Canvas Resume Editor - Monorepo and Rspack Project Practice](./Canvas编辑器之Rspack工程实践.md)
-* [Canvas Resume Editor - Hierarchical Rendering and Event Management Design](./Canvas编辑器之层级渲染事件管理.md)
-* [Canvas Resume Editor - Selected Drawing and Drag-and-Drop Multi-Selection Interaction Scheme](./Canvas编辑器之选中绘制交互方案.md)
+* [Juejin Keeps Recommending Canvas, So I Learned Canvas and Made a Resume Editor](./基于Canvas构建简历编辑器.md)
+* [Canvas Resume Editor #2 - Data Structures and History (undo/redo)](./Canvas编辑器之数据结构设计.md)
+* [Canvas Resume Editor #3 - What Data is Actually in My Clipboard](./Canvas编辑器之剪贴板数据处理.md)
+* [Canvas Resume Editor #4 - Graphic Drawing and State Management (Lightweight DOM)](./Canvas编辑器之图形状态管理.md)
+* [Canvas Resume Editor #5 - Monorepo + Rspack Project Practice](./Canvas编辑器之Rspack工程实践.md)
+* [Canvas Resume Editor #6 - Hierarchical Rendering and Event Management Design](./Canvas编辑器之层级渲染事件管理.md)
+* [Canvas Resume Editor #7 - Selected Drawing and Drag Multi-Selection Interaction Scheme](./Canvas编辑器之选中绘制交互方案.md)
+* [Canvas Resume Editor #8 - Rich Text Layout Structure and Style Drawing Scheme](./Canvas编辑器之富文本渲染能力设计.md)
+
+</details>
 
 ## Description
 For an editor, `History`, which includes `undo` and `redo`, is an essential capability. There are generally two methods to implement the history recording:

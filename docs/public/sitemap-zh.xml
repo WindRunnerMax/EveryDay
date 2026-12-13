@@ -1570,6 +1570,11 @@
 </url>
 
 <url>
+  <loc>https://blog-ssg.touchczy.top/zh-cn/Plugin/Canvas编辑器之富文本渲染能力设计.html</loc>
+  <priority>1.0</priority>
+</url>
+
+<url>
   <loc>https://blog-ssg.touchczy.top/zh-cn/RichText/初探富文本之富文本概述.html</loc>
   <priority>1.0</priority>
   <lastmod>2025-09-07T08:12:59.000Z</lastmod>
@@ -1800,7 +1805,7 @@
 <url>
   <loc>https://blog-ssg.touchczy.top/zh-cn/LLMs/基于PI实现轻量级文档检索Agent.html</loc>
   <priority>1.0</priority>
-  <lastmod>2026-10-23T13:20:20.000Z</lastmod>
+  <lastmod>2026-11-11T13:07:32.000Z</lastmod>
 </url>
 
 <url>
